@@ -1,0 +1,101 @@
+<!--<p>tabla-libros works!</p>-->
+<div class="tabla-libros-container">
+  <div class="header-section">
+    <h2>Catálogo de Libros</h2>
+    
+    <!-- Campo de búsqueda -->
+    <div class="search-box">
+      <input 
+        type="text" 
+        [(ngModel)]="busqueda" 
+        (input)="filtrarLibros()"
+        placeholder="Buscar por título o autor..."
+        class="search-input"
+      >
+      <button (click)="cargarLibros()" class="reload-button">
+        🔄 Recargar
+      </button>
+    </div>
+  </div>
+
+  <!-- Spinner de carga -->
+  <div *ngIf="cargando" class="loading-spinner">
+    <div class="spinner"></div>
+    <p>Cargando libros...</p>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="error" class="error-message">
+    <p>{{ error }}</p>
+    <button (click)="cargarLibros()" class="retry-button">Reintentar</button>
+  </div>
+
+  <!-- Tabla de libros -->
+  <div *ngIf="!cargando && !error" class="table-container">
+    <table class="libros-table">
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Autor</th>
+          <th>Año</th>
+          <th>Género</th>
+          <th>Disponibilidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let libro of librosPaginados">
+          <td data-label="Título">{{ libro.titulo }}</td>
+          <td data-label="Autor">{{ libro.autor }}</td>
+          <td data-label="Año">{{ libro.anio_publicacion }}</td>
+          <td data-label="Género">{{ libro.genero }}</td>
+          <td data-label="Disponibilidad">
+            <span 
+              class="status-indicator" 
+              [class.disponible]="libro.disponibilidad"
+              [class.no-disponible]="!libro.disponibilidad">
+              {{ libro.disponibilidad ? 'Disponible' : 'No disponible' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Mensaje si no hay resultados -->
+    <div *ngIf="librosFiltrados.length === 0" class="no-results">
+      <p>No se encontraron libros que coincidan con tu búsqueda.</p>
+    </div>
+
+    <!-- Paginación -->
+    <div *ngIf="librosFiltrados.length > 0" class="pagination">
+      <button 
+        (click)="paginaAnterior()" 
+        [disabled]="paginaActual === 1"
+        class="pagination-button">
+        ← Anterior
+      </button>
+      
+      <div class="pagination-numbers">
+        <button 
+          *ngFor="let pagina of paginas"
+          (click)="cambiarPagina(pagina)"
+          [class.active]="pagina === paginaActual"
+          class="pagination-number">
+          {{ pagina }}
+        </button>
+      </div>
+      
+      <button 
+        (click)="paginaSiguiente()" 
+        [disabled]="paginaActual === totalPaginas"
+        class="pagination-button">
+        Siguiente →
+      </button>
+    </div>
+
+    <p class="results-info">
+      Mostrando {{ (paginaActual - 1) * librosPorPagina + 1 }} - 
+      {{ Math.min(paginaActual * librosPorPagina, librosFiltrados.length) }} 
+      de {{ librosFiltrados.length }} libros
+    </p>
+  </div>
+</div>
